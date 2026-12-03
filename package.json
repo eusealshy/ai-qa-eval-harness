@@ -1,0 +1,11 @@
+{
+  "name": "ai-qa-eval-harness",
+  "version": "1.0.0",
+  "description": "Deterministic offline Human-in-the-Loop QA & LLM Eval Harness: groundedness, link integrity, JSON schema, prompt-injection safety, Baseline vs Candidate regression diff, and Release Gate.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
