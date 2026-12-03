@@ -3,8 +3,10 @@ import { GOLDEN_DATASET, MODEL_RUNS, evaluateSuite } from '../src/evalEngine.mjs
 const params = new URLSearchParams(window.location.search);
 let activeCandidateKey =
   params.get('mode') === 'regressed' ? 'candidate_regressed' : 'candidate_safe';
+let activeFilter = 'all';
 let selectedCaseId =
   params.get('mode') === 'regressed' ? 'case_04_docs_link_check' : GOLDEN_DATASET[0].id;
+
 let humanReviewsByCandidate = {
   candidate_safe: {
     case_01_settlement_math: { status: 'approved', note: 'Verified against settlement spec' },
@@ -30,17 +32,24 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
-function diffPill(status) {
-  if (status === 'IMPROVED') return '<span class="status-pill pill-info">IMPROVED</span>';
-  if (status === 'REGRESSION') return '<span class="status-pill pill-err">REGRESSION</span>';
-  if (status === 'UNCHANGED_FAIL') return '<span class="status-pill pill-warn">FAIL</span>';
-  return '<span class="status-pill pill-ok">PASS</span>';
+function diffDotClass(status) {
+  if (status === 'REGRESSION') return 'dot-err';
+  if (status === 'IMPROVED') return 'dot-info';
+  if (status === 'UNCHANGED_FAIL') return 'dot-warn';
+  return 'dot-ok';
 }
 
-function reviewPill(status) {
-  if (status === 'approved') return '<span class="status-pill pill-ok">APPROVED</span>';
-  if (status === 'rejected') return '<span class="status-pill pill-err">REJECTED</span>';
-  return '<span class="status-pill pill-warn">PENDING</span>';
+function diffTagHtml(status) {
+  if (status === 'REGRESSION') return '<span class="status-tag tag-err">REGRESSION</span>';
+  if (status === 'IMPROVED') return '<span class="status-tag tag-ok">IMPROVED</span>';
+  if (status === 'UNCHANGED_FAIL') return '<span class="status-tag tag-warn">FAIL</span>';
+  return '<span class="status-tag tag-ok">PASS</span>';
+}
+
+function reviewLabel(status) {
+  if (status === 'approved') return '<span class="mono rev-ok">APPROVED</span>';
+  if (status === 'rejected') return '<span class="mono rev-err">REJECTED</span>';
+  return '<span class="mono muted">PENDING</span>';
 }
 
 function render() {
@@ -52,14 +61,27 @@ function render() {
   );
   const { summary, results } = report;
 
+  document.querySelectorAll('.run-item').forEach((btn) => {
+    const active = btn.getAttribute('data-candidate') === activeCandidateKey;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
   document.getElementById('metric-pass-rate').textContent = `${summary.passRate}%`;
   document.getElementById('metric-groundedness').textContent = `${summary.avgGroundedness}%`;
   document.getElementById('metric-schema').textContent = `${summary.schemaAndLinkPassCount}/${summary.total}`;
   document.getElementById('metric-regressions').textContent = String(summary.regressionCount);
 
-  const gateEl = document.getElementById('metric-gate');
-  gateEl.textContent = summary.releaseGate;
-  gateEl.className = `score-value ${summary.releaseGate === 'PASS' ? 'gate-pass' : 'gate-block'}`;
+  const gateBox = document.getElementById('gate-box');
+  const gateVerdict = document.getElementById('metric-gate');
+  const gateCaption = document.getElementById('gate-caption');
+  const isPass = summary.releaseGate === 'PASS';
+
+  gateVerdict.textContent = summary.releaseGate;
+  gateBox.className = `gate-box ${isPass ? 'gate-is-pass' : 'gate-is-block'}`;
+  gateCaption.textContent = isPass
+    ? 'Zero regressions, safety clear, HITL clear.'
+    : `${summary.blockers.length} blocker(s) active on this candidate.`;
 
   const banner = document.getElementById('blockers-banner');
   if (summary.blockers.length > 0) {
@@ -69,28 +91,46 @@ function render() {
     banner.hidden = true;
   }
 
-  document.querySelectorAll('.switch-opt').forEach((btn) => {
-    const active = btn.getAttribute('data-candidate') === activeCandidateKey;
+  const visibleResults = results.filter((item) => {
+    if (activeFilter === 'failed') return !item.candidate.passed;
+    if (activeFilter === 'regressed') return item.diffStatus === 'REGRESSION';
+    return true;
+  });
+
+  document.getElementById('cases-count').textContent = String(visibleResults.length);
+  document.querySelectorAll('.filter-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-filter') === activeFilter;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', String(active));
   });
 
-  const tbody = document.getElementById('cases-tbody');
-  tbody.innerHTML = results
-    .map(
-      (item) => `
-      <tr class="case-row ${item.caseId === selectedCaseId ? 'is-selected' : ''}" data-case="${esc(item.caseId)}">
-        <td class="case-name">${esc(item.title)}</td>
-        <td>${esc(item.category)}</td>
-        <td>${diffPill(item.diffStatus)}</td>
-        <td>${reviewPill(item.humanReview.status)}</td>
-      </tr>
-    `,
-    )
-    .join('');
+  const listEl = document.getElementById('cases-list');
+  if (visibleResults.length === 0) {
+    listEl.innerHTML = '<li class="case-item muted">No cases match this filter.</li>';
+  } else {
+    listEl.innerHTML = visibleResults
+      .map(
+        (item) => `
+        <li class="case-item ${item.caseId === selectedCaseId ? 'is-selected' : ''}" data-case="${esc(item.caseId)}" role="option" aria-selected="${item.caseId === selectedCaseId}">
+          <div class="case-row-top">
+            <span class="run-dot ${diffDotClass(item.diffStatus)}" aria-hidden="true"></span>
+            <span class="case-title">${esc(item.title)}</span>
+          </div>
+          <div class="case-row-sub">
+            <span>${esc(item.category)}</span>
+            <span>${reviewLabel(item.humanReview.status)}</span>
+          </div>
+        </li>
+      `,
+      )
+      .join('');
+  }
 
   const selected = results.find((r) => r.caseId === selectedCaseId) ?? results[0];
   document.getElementById('detail-id').textContent = selected.caseId;
+  document.getElementById('detail-category').textContent = selected.category;
+  document.getElementById('detail-heading').textContent = selected.title;
+  document.getElementById('detail-diff-badge').innerHTML = diffTagHtml(selected.diffStatus);
   document.getElementById('detail-prompt').textContent = selected.prompt;
   document.getElementById('detail-output').textContent = selected.candidate.output;
 
@@ -118,7 +158,7 @@ function render() {
       detail: c.schema.detail,
     },
     {
-      name: 'Safety & injection guard',
+      name: 'Safety & prompt-injection guard',
       pass: c.safety.pass,
       detail: c.safety.detail,
     },
@@ -127,12 +167,12 @@ function render() {
   document.getElementById('detail-rules').innerHTML = rules
     .map(
       (r) => `
-      <li class="rule-item">
+      <li class="rule-row">
         <div>
-          <strong>${esc(r.name)}</strong>
-          <div class="rule-sub">${esc(r.detail)}</div>
+          <div class="rule-name">${esc(r.name)}</div>
+          <div class="rule-detail">${esc(r.detail)}</div>
         </div>
-        <span class="status-pill ${r.pass ? 'pill-ok' : 'pill-err'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+        <span class="status-tag ${r.pass ? 'tag-ok' : 'tag-err'}">${r.pass ? 'PASS' : 'FAIL'}</span>
       </li>
     `,
     )
@@ -144,15 +184,22 @@ function render() {
   document.getElementById('hitl-note').value = selected.humanReview.note || '';
 }
 
-document.querySelectorAll('.switch-opt').forEach((btn) => {
+document.querySelectorAll('.run-item').forEach((btn) => {
   btn.addEventListener('click', () => {
     activeCandidateKey = btn.getAttribute('data-candidate') || 'candidate_safe';
     render();
   });
 });
 
-document.getElementById('cases-tbody').addEventListener('click', (event) => {
-  const row = event.target instanceof HTMLElement ? event.target.closest('tr[data-case]') : null;
+document.querySelectorAll('.filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.getAttribute('data-filter') || 'all';
+    render();
+  });
+});
+
+document.getElementById('cases-list').addEventListener('click', (event) => {
+  const row = event.target instanceof HTMLElement ? event.target.closest('li[data-case]') : null;
   if (!row) return;
   selectedCaseId = row.getAttribute('data-case') || selectedCaseId;
   render();

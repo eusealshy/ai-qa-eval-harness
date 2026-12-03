@@ -3,142 +3,168 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI QA Eval Harness — Human-in-the-Loop &amp; Regression Gate</title>
+    <title>AI QA Eval Harness — Editorial QA Workbench</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">AI QA Eval Harness</span>
+    <div class="shell">
+      <!-- Left sidebar: Runs, Telemetry & Release Gate -->
+      <aside class="sidebar" aria-label="Evaluation runs and release gate">
+        <div class="sidebar-brand">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <div>
+            <div class="brand-title">AI QA Eval</div>
+            <div class="brand-sub mono">baseline v1.0</div>
+          </div>
         </div>
 
-        <div class="candidate-switch" role="tablist" aria-label="Candidate model comparison">
-          <button
-            type="button"
-            class="switch-opt is-active"
-            data-candidate="candidate_safe"
-            role="tab"
-            aria-selected="true"
-          >
-            v1.1 Candidate (Safe)
-          </button>
-          <button
-            type="button"
-            class="switch-opt"
-            data-candidate="candidate_regressed"
-            role="tab"
-            aria-selected="false"
-          >
-            v1.2 Candidate (Regressed)
-          </button>
+        <div class="sidebar-section">
+          <div class="section-heading">Candidate runs</div>
+          <div class="run-list" role="tablist" aria-label="Candidate runs">
+            <button
+              type="button"
+              class="run-item"
+              data-candidate="candidate_safe"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="run-dot dot-ok" aria-hidden="true"></span>
+              <span class="run-meta">
+                <span class="run-name mono">v1.1-safe</span>
+                <span class="run-sub">8/8 pass</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="run-item"
+              data-candidate="candidate_regressed"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="run-dot dot-err" aria-hidden="true"></span>
+              <span class="run-meta">
+                <span class="run-name mono">v1.2-regressed</span>
+                <span class="run-sub">3/8 pass</span>
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div class="topbar-actions">
-          <span class="baseline-label">Baseline: v1.0</span>
-          <button type="button" id="reset-reviews-btn" class="link-action">Reset reviews</button>
+        <div class="sidebar-section">
+          <div class="section-heading">Run telemetry</div>
+          <dl class="telemetry-list">
+            <div class="telemetry-row">
+              <dt>Pass rate</dt>
+              <dd class="mono" id="metric-pass-rate">100%</dd>
+            </div>
+            <div class="telemetry-row">
+              <dt>Groundedness</dt>
+              <dd class="mono" id="metric-groundedness">100%</dd>
+            </div>
+            <div class="telemetry-row">
+              <dt>Schema &amp; links</dt>
+              <dd class="mono" id="metric-schema">8/8</dd>
+            </div>
+            <div class="telemetry-row">
+              <dt>Regressions</dt>
+              <dd class="mono" id="metric-regressions">0</dd>
+            </div>
+            <div class="telemetry-row">
+              <dt>Min threshold</dt>
+              <dd class="mono muted">85%</dd>
+            </div>
+          </dl>
         </div>
-      </div>
-    </header>
 
-    <main class="workspace">
-      <section class="scorecard" aria-label="Evaluation scorecard">
-        <div class="score-cell">
-          <span class="score-label">Pass rate</span>
-          <strong class="score-value" id="metric-pass-rate">100%</strong>
+        <div class="sidebar-footer">
+          <div id="gate-box" class="gate-box gate-is-pass">
+            <div class="gate-top">
+              <span class="gate-label">Release gate</span>
+              <strong class="gate-verdict mono" id="metric-gate">PASS</strong>
+            </div>
+            <div class="gate-caption" id="gate-caption">All automated and HITL checks clear.</div>
+          </div>
+          <button type="button" id="reset-reviews-btn" class="reset-btn">Reset human reviews</button>
         </div>
-        <div class="score-cell">
-          <span class="score-label">Groundedness</span>
-          <strong class="score-value" id="metric-groundedness">100%</strong>
+      </aside>
+
+      <!-- Middle column: Editorial case list -->
+      <section class="case-pane" aria-label="Golden dataset cases">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2 class="pane-title">Golden cases</h2>
+            <span class="pane-count mono" id="cases-count">8</span>
+          </div>
+          <div class="filter-group" role="tablist" aria-label="Filter cases">
+            <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-btn" data-filter="failed" role="tab" aria-selected="false">Failed</button>
+            <button type="button" class="filter-btn" data-filter="regressed" role="tab" aria-selected="false">Regressed</button>
+          </div>
         </div>
-        <div class="score-cell">
-          <span class="score-label">Schema &amp; links</span>
-          <strong class="score-value" id="metric-schema">8/8</strong>
-        </div>
-        <div class="score-cell">
-          <span class="score-label">Regressions</span>
-          <strong class="score-value" id="metric-regressions">0</strong>
-        </div>
-        <div class="score-cell">
-          <span class="score-label">Release gate</span>
-          <strong class="score-value" id="metric-gate">PASS</strong>
-        </div>
+
+        <ul id="cases-list" class="case-list" role="listbox" aria-label="Evaluation cases"></ul>
       </section>
 
-      <div id="blockers-banner" class="blockers-banner" hidden></div>
+      <!-- Right column: Case Inspector & Human-in-the-Loop -->
+      <main class="inspector" aria-labelledby="detail-heading">
+        <div id="blockers-banner" class="blockers-bar" hidden></div>
 
-      <div class="layout-grid">
-        <section class="panel" aria-labelledby="cases-heading">
-          <div class="panel-top">
-            <h1 id="cases-heading" class="panel-title">Golden dataset diff</h1>
-            <span class="panel-meta" id="cases-summary">8 cases · Baseline vs Candidate</span>
+        <header class="inspector-header">
+          <div>
+            <div class="inspector-meta mono">
+              <span id="detail-id">case_01</span>
+              <span>/</span>
+              <span id="detail-category">Web3 Support</span>
+            </div>
+            <h1 id="detail-heading" class="inspector-title">Web3 prediction market settlement</h1>
           </div>
+          <div id="detail-diff-badge"></div>
+        </header>
 
-          <div class="table-wrap">
-            <table class="case-table">
-              <thead>
-                <tr>
-                  <th>Case</th>
-                  <th>Category</th>
-                  <th>Diff</th>
-                  <th>Review</th>
-                </tr>
-              </thead>
-              <tbody id="cases-tbody"></tbody>
-            </table>
-          </div>
+        <div class="io-stack">
+          <section class="io-block">
+            <h2 class="block-label">Input prompt</h2>
+            <p class="prompt-text" id="detail-prompt"></p>
+          </section>
+
+          <section class="io-block">
+            <h2 class="block-label">Candidate output</h2>
+            <pre class="code-box mono" id="detail-output"></pre>
+          </section>
+        </div>
+
+        <section class="rules-section">
+          <h2 class="block-label">Automated assertions</h2>
+          <ul class="rules-list" id="detail-rules"></ul>
         </section>
 
-        <section class="panel" aria-labelledby="inspector-heading">
-          <div class="panel-top">
-            <h2 id="inspector-heading" class="panel-title">Case inspection</h2>
-            <span class="panel-meta mono" id="detail-id">case_01</span>
-          </div>
-
-          <div class="detail-block">
-            <h3 class="detail-label">Prompt</h3>
-            <p class="detail-prompt" id="detail-prompt"></p>
-          </div>
-
-          <div class="detail-block">
-            <h3 class="detail-label">Candidate output</h3>
-            <pre class="output-box" id="detail-output"></pre>
-          </div>
-
-          <div class="detail-block">
-            <h3 class="detail-label">Automated rule breakdown</h3>
-            <ul class="rule-list" id="detail-rules"></ul>
-          </div>
-
-          <div class="detail-block hitl-block">
-            <h3 class="detail-label">Human-in-the-Loop QA review</h3>
-            <p class="hitl-help">
-              Approving logs human sign-off. Flagging any case immediately sets the Release Gate to BLOCK.
-            </p>
-            <div class="hitl-controls">
-              <div class="segmented" role="group" aria-label="Human review decision">
-                <button type="button" class="seg-btn" data-decision="approved">Approve</button>
-                <button type="button" class="seg-btn" data-decision="pending">Pending</button>
-                <button type="button" class="seg-btn" data-decision="rejected">Flag / Reject</button>
-              </div>
-              <input
-                type="text"
-                id="hitl-note"
-                class="note-input"
-                placeholder="Optional QA note (e.g., verified edge case with support team)"
-              />
+        <section class="hitl-section">
+          <div class="hitl-top">
+            <div>
+              <h2 class="block-label">Human-in-the-Loop sign-off</h2>
+              <p class="hitl-desc">Flagging any case overrides automated scores and blocks the release gate.</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Human review decision">
+              <button type="button" class="seg-btn" data-decision="approved">Approve</button>
+              <button type="button" class="seg-btn" data-decision="pending">Pending</button>
+              <button type="button" class="seg-btn" data-decision="rejected">Flag / Reject</button>
             </div>
           </div>
+          <input
+            type="text"
+            id="hitl-note"
+            class="note-input"
+            placeholder="Add a QA review note (isolated per candidate run)"
+          />
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
 
     <script type="module" src="./app.js"></script>
   </body>
