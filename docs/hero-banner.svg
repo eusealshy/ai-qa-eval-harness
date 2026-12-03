@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="210" viewBox="0 0 860 210" fill="none" role="img" aria-label="ai-qa-eval-harness — Human-in-the-Loop QA &amp; LLM Eval Harness">
+  <defs>
+    <linearGradient id="bg-ev" x1="0" y1="0" x2="860" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B101B"/>
+      <stop offset="60%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#131424"/>
+    </linearGradient>
+    <radialGradient id="glow-ev" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(755 38) rotate(135) scale(310 185)">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B101B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid-ev" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1E293B" stroke-width="0.6" stroke-opacity="0.45"/>
+    </pattern>
+    <clipPath id="clip-ev"><rect width="860" height="210" rx="14"/></clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <g clip-path="url(#clip-ev)">
+    <rect width="860" height="210" fill="url(#bg-ev)"/>
+    <rect width="860" height="210" fill="url(#grid-ev)"/>
+    <rect width="860" height="210" fill="url(#glow-ev)"/>
+
+    <text x="36" y="46" class="mono" font-size="11" font-weight="600" fill="#A78BFA" letter-spacing="0.8">EUSEALSHY / AI-QA-EVAL-HARNESS</text>
+    <text x="36" y="94" class="sans" font-size="31" font-weight="700" fill="#F8FAFC" letter-spacing="-0.7">AI QA Eval Harness</text>
+    <text x="36" y="128" class="sans" font-size="14" fill="#94A3B8">Deterministic offline Human-in-the-Loop QA &amp; LLM regression gate.</text>
+    <text x="36" y="150" class="sans" font-size="14" fill="#94A3B8">Groundedness · Link Integrity · JSON Schema · Prompt-Injection Safety.</text>
+
+    <rect x="610" y="34" width="214" height="142" rx="10" fill="#0F1523" stroke="#1E293B" stroke-width="1"/>
+    <text x="628" y="60" class="mono" font-size="10.5" fill="#64748B">EVALUATION GATE</text>
+    <line x1="628" y1="70" x2="806" y2="70" stroke="#1E293B" stroke-width="1"/>
+    <text x="628" y="94" class="mono" font-size="11.5" fill="#E2E8F0">Golden Cases</text>
+    <text x="768" y="94" class="mono" font-size="11.5" font-weight="600" fill="#34D399">8/8</text>
+    <text x="628" y="118" class="mono" font-size="11.5" fill="#E2E8F0">HITL Override</text>
+    <text x="752" y="118" class="mono" font-size="11.5" font-weight="600" fill="#A78BFA">BLOCK</text>
+    <text x="628" y="142" class="mono" font-size="11.5" fill="#E2E8F0">CI Tests</text>
+    <text x="754" y="142" class="mono" font-size="11.5" font-weight="600" fill="#38BDF8">15/15</text>
+    <line x1="628" y1="154" x2="806" y2="154" stroke="#1E293B" stroke-width="1"/>
+    <text x="628" y="170" class="mono" font-size="10.5" fill="#34D399">Offline · Zero API Keys</text>
+  </g>
+  <rect x="0.5" y="0.5" width="859" height="209" rx="13.5" stroke="#1E293B" stroke-width="1"/>
+</svg>
